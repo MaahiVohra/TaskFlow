@@ -1,121 +1,99 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { ConfigProvider, Button, Card, Input, Space } from 'antd';
+import './index.css';
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+    <ConfigProvider
+      theme={{
+        token: {
+          fontFamily: "'Inter', system-ui, sans-serif",
+          colorPrimary: '#3525cd',
+          colorTextBase: '#131b2e',
+          colorTextSecondary: '#4a5568',
+          colorError: '#9f1239',
+          colorErrorBg: '#ffe4e6',
+          colorWarning: '#fbbf24',
+          lineWidth: 0, // "The No-Line Rule"
+          borderRadius: 12, // default md
+          boxShadow: '0px 12px 32px rgba(19, 27, 46, 0.06)',
+        },
+        components: {
+          Button: {
+            colorPrimary: 'linear-gradient(to right, #3525cd, #4f46e5)',
+            colorPrimaryHover: 'linear-gradient(to right, #4f46e5, #5a51f5)',
+            colorPrimaryActive: '#3525cd',
+            lineWidth: 0,
+            borderRadius: 12, // md (0.75rem = 12px)
+          },
+          Card: {
+            colorBgContainer: '#ffffff', // Active Cards/Elements max pop
+            paddingLG: 24, // Generous padding
+            borderRadiusLG: 24, // xl (1.5rem = 24px) for cards
+          },
+          Input: {
+            colorBgContainer: '#f2f3ff', // surface-container-low
+            colorBorder: 'transparent',
+            activeShadow: '0 0 0 2px rgba(53, 37, 205, 0.2)', // 2px primary glow (box-shadow)
+            borderRadius: 12,
+            paddingBlock: 8,
+            paddingInline: 16,
+          },
+        },
+      }}
+    >
+      <div className="min-h-screen p-8 max-w-4xl mx-auto space-y-12">
+        <header className="mb-8">
+          <h1 className="text-display-md text-on-surface">Digital Curator</h1>
+          <p className="text-body-md text-on-surface-variant">
+            A breathable, intentional, and authoritative workspace.
           </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        </header>
 
-      <div className="ticks"></div>
+        <section className="bg-surface-container-low p-8 rounded-xl space-y-6">
+          <h2 className="text-headline-sm text-on-surface">Typography & Colors</h2>
+          <div className="flex gap-4">
+            <Button type="primary">Primary Gradient Action</Button>
+            <Button className="bg-surface-container-highest text-on-surface hover:bg-surface-variant transition-colors">
+              Secondary Action
+            </Button>
+            <Button type="text" className="hover:bg-surface-variant">
+              Tertiary (Ghost)
+            </Button>
+          </div>
+        </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <section className="space-y-6">
+          <h2 className="text-headline-sm text-on-surface">Cards & Depth (No-Line)</h2>
+          <div className="grid grid-cols-2 gap-6">
+            <Card hoverable className="shadow-fluid">
+              <h3 className="text-title-sm text-on-surface mb-2">Task Object Detail</h3>
+              <p className="text-body-md text-on-surface-variant mb-4">
+                This card uses surface-container-lowest (#ffffff) for max pop against the surface.
+              </p>
+              <Space>
+                <span className="text-label-md px-2 py-1 rounded bg-surface-container text-on-surface-variant">
+                  Low Priority
+                </span>
+                <span className="text-label-md px-2 py-1 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant">
+                  Medium
+                </span>
+                <span className="text-label-md px-2 py-1 rounded bg-error-container text-on-error-container">
+                  High Priority
+                </span>
+              </Space>
+            </Card>
+            <Card hoverable className="shadow-fluid">
+              <h3 className="text-title-sm text-on-surface mb-2">Input Fields</h3>
+              <p className="text-body-md text-on-surface-variant mb-4">
+                Focus state utilizes a 2px primary glow instead of a line.
+              </p>
+              <Input placeholder="Type to curate..." className="text-body-md" />
+            </Card>
+          </div>
+        </section>
+      </div>
+    </ConfigProvider>
+  );
 }
 
-export default App
+export default App;
