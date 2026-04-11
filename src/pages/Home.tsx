@@ -1,57 +1,58 @@
-import { Button, Card, Input, Space } from 'antd';
+import { useState } from "react";
+import { Button, message } from "antd";
+import { PlusOutlined, InboxOutlined } from "@ant-design/icons";
+import { PageLayout } from "../components/PageLayout";
+import { ProjectCard } from "../components/ProjectCard";
+import { EmptyState } from "../components/EmptyState";
+import { MOCK_PROJECTS } from "../services/mockData";
 
-export default function Home() {
+export function Home() {
+  const [projects] = useState(MOCK_PROJECTS);
+  const [messageApi, contextHolder] = message.useMessage();
+
+  function handleCreateProject() {
+    messageApi.info("Create project flow — coming soon");
+  }
+
+  if (projects.length === 0) {
+    return (
+      <PageLayout>
+        {contextHolder}
+        <EmptyState
+          icon={<InboxOutlined />}
+          title="No projects yet"
+          description="Create your first project and start organizing your work."
+          actionLabel="Create Project"
+          onAction={handleCreateProject}
+        />
+      </PageLayout>
+    );
+  }
+
   return (
-    <div className="min-h-screen p-8 max-w-4xl mx-auto space-y-12">
-      <header className="mb-8">
-        <h1 className="text-display-md text-on-surface">Digital Curator</h1>
-        <p className="text-body-md text-on-surface-variant">
-          A breathable, intentional, and authoritative workspace.
-        </p>
-      </header>
-
-      <section className="bg-surface-container-low p-8 rounded-xl space-y-6">
-        <h2 className="text-headline-sm text-on-surface">Typography & Colors</h2>
-        <div className="flex gap-4">
-          <Button type="primary">Primary Gradient Action</Button>
-          <Button className="bg-surface-container-highest text-on-surface hover:bg-surface-variant transition-colors">
-            Secondary Action
-          </Button>
-          <Button type="text" className="hover:bg-surface-variant">
-            Tertiary (Ghost)
-          </Button>
+    <PageLayout>
+      {contextHolder}
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-headline-sm text-on-surface">Projects</h1>
+          <p className="text-body-md text-on-surface-variant mt-1">
+            {projects.length} active projects
+          </p>
         </div>
-      </section>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={handleCreateProject}
+        >
+          Create Project
+        </Button>
+      </div>
 
-      <section className="space-y-6">
-        <h2 className="text-headline-sm text-on-surface">Cards & Depth (No-Line)</h2>
-        <div className="grid grid-cols-2 gap-6">
-          <Card hoverable className="shadow-fluid">
-            <h3 className="text-title-sm text-on-surface mb-2">Task Object Detail</h3>
-            <p className="text-body-md text-on-surface-variant mb-4">
-              This card uses surface-container-lowest (#ffffff) for max pop against the surface.
-            </p>
-            <Space>
-              <span className="text-label-md px-2 py-1 rounded bg-surface-container text-on-surface-variant">
-                Low Priority
-              </span>
-              <span className="text-label-md px-2 py-1 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant">
-                Medium
-              </span>
-              <span className="text-label-md px-2 py-1 rounded bg-error-container text-on-error-container">
-                High Priority
-              </span>
-            </Space>
-          </Card>
-          <Card hoverable className="shadow-fluid">
-            <h3 className="text-title-sm text-on-surface mb-2">Input Fields</h3>
-            <p className="text-body-md text-on-surface-variant mb-4">
-              Focus state utilizes a 2px primary glow instead of a line.
-            </p>
-            <Input placeholder="Type to curate..." className="text-body-md" />
-          </Card>
-        </div>
-      </section>
-    </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {projects.map((project) => (
+          <ProjectCard key={project.id} project={project} />
+        ))}
+      </div>
+    </PageLayout>
   );
 }

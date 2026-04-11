@@ -1,48 +1,145 @@
-import { useParams } from 'react-router-dom';
-import { Card, Button, Space } from 'antd';
+import { useState, useMemo } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Button, message } from "antd";
+import { PlusOutlined, ArrowLeftOutlined } from "@ant-design/icons";
+import { PageLayout } from "../components/PageLayout";
+import { KanbanBoard } from "../components/KanbanBoard";
+import { TaskModal } from "../components/TaskModal";
+import { TaskFilters } from "../components/TaskFilters";
+import { EmptyState } from "../components/EmptyState";
+import {
+  getTasksByProject,
+  getProjectById,
+} from "../services/mockData";
+import type { Task, TaskStatus, TaskFormValues } from "../types/types";
 
-export default function Project() {
-  const { projectId } = useParams();
+export function ProjectDetail() {
+  const { projectId } = useParams<{ projectId: string }>();
+  const navigate = useNavigate();
+  const [messageApi, contextHolder] = message.useMessage();
+
+  const project = getProjectById(projectId ?? "");
+  const projectTasks = getTasksByProject(projectId ?? "");
+
+  const [tasks, setTasks] = useState<Task[]>(projectTasks);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [defaultStatus, setDefaultStatus] = useState<TaskStatus>("todo");
+  const [statusFilter, setStatusFilter] = useState<TaskStatus | "all">("all");
+  const [assigneeFilter, setAssigneeFilter] = useState<string | "all">("all");
+
+  const filteredTasks = useMemo(() => {
+    let result = tasks;
+    if (statusFilter !== "all") {
+      result = result.filter((t) => t.status === statusFilter);
+    }
+    if (assigneeFilter !== "all") {
+      result = result.filter((t) => t.assignee.id === assigneeFilter);
+    }
+    return result;
+  }, [tasks, statusFilter, assigneeFilter]);
+
+  function handleTaskClick(task: Task) {
+    setEditingTask(task);
+    setModalOpen(true);
+  }
+
+  function handleAddTask(status: TaskStatus) {
+    setEditingTask(null);
+    setDefaultStatus(status);
+    setModalOpen(true);
+  }
+
+  function handleSave(values: TaskFormValues) {
+    messageApi.success(
+      editingTask ? "Task updated" : "Task created"
+    );
+    setModalOpen(false);
+    setEditingTask(null);
+  }
+
+  function handleCloseModal() {
+    setModalOpen(false);
+    setEditingTask(null);
+  }
+
+  if (!project) {
+    return (
+      <PageLayout>
+        <EmptyState
+          icon={<ArrowLeftOutlined />}
+          title="Project not found"
+          description="This project does not exist or has been removed."
+          actionLabel="Back to Projects"
+          onAction={() => navigate("/")}
+        />
+      </PageLayout>
+    );
+  }
 
   return (
-    <div className="min-h-screen p-8 max-w-4xl mx-auto space-y-12">
-      <header className="mb-8 flex justify-between items-end">
-        <div>
-          <h1 className="text-display-md text-on-surface">Project {projectId}</h1>
-          <p className="text-body-md text-on-surface-variant">
-            Detailed view of your task objects
-          </p>
-        </div>
-        <Button type="primary">Create Task</Button>
-      </header>
+    <PageLayout>
+      {contextHolder}
+      <div className="mb-8">
+        <button
+          className="flex items-center gap-2 text-body-md text-on-surface-variant mb-4 bg-transparent border-none cursor-pointer p-0 hover:text-on-surface"
+          onClick={() => navigate("/")}
+        >
+          <ArrowLeftOutlined />
+          Back to Projects
+        </button>
 
-      <section className="space-y-6">
-        <h2 className="text-headline-sm text-on-surface">Active Tasks</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card hoverable className="shadow-fluid">
-            <h3 className="text-title-sm text-on-surface mb-2">Wireframe Design</h3>
-            <p className="text-body-md text-on-surface-variant mb-4">
-              Complete the initial set of wireframes spanning the user's dashboard and project views.
+        <div className="flex items-start justify-between flex-wrap gap-4">
+          <div>
+            <h1 className="text-headline-sm text-on-surface">
+              {project.name}
+            </h1>
+            <p className="text-body-md text-on-surface-variant mt-1">
+              {project.description}
             </p>
-            <Space>
-              <span className="text-label-md px-2 py-1 rounded bg-error-container text-on-error-container">
-                High Priority
-              </span>
-            </Space>
-          </Card>
-          <Card hoverable className="shadow-fluid">
-            <h3 className="text-title-sm text-on-surface mb-2">API Integration</h3>
-            <p className="text-body-md text-on-surface-variant mb-4">
-              Connect the frontend to the task management backend completely.
-            </p>
-            <Space>
-              <span className="text-label-md px-2 py-1 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant">
-                Medium
-              </span>
-            </Space>
-          </Card>
+          </div>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => handleAddTask("todo")}
+          >
+            Add Task
+          </Button>
         </div>
-      </section>
-    </div>
+      </div>
+
+      <div className="mb-4">
+        <TaskFilters
+          statusFilter={statusFilter}
+          assigneeFilter={assigneeFilter}
+          onStatusChange={setStatusFilter}
+          onAssigneeChange={setAssigneeFilter}
+        />
+      </div>
+
+      {filteredTasks.length === 0 && statusFilter === "all" && assigneeFilter === "all" ? (
+        <EmptyState
+          icon={<PlusOutlined />}
+          title="No tasks yet"
+          description="Create your first task to get started."
+          actionLabel="Add Task"
+          onAction={() => handleAddTask("todo")}
+        />
+      ) : (
+        <KanbanBoard
+          tasks={filteredTasks}
+          onTaskClick={handleTaskClick}
+          onAddTask={handleAddTask}
+        />
+      )}
+
+      <TaskModal
+        open={modalOpen}
+        task={editingTask}
+        defaultStatus={defaultStatus}
+        onClose={handleCloseModal}
+        onSave={handleSave}
+      />
+    </PageLayout>
   );
 }

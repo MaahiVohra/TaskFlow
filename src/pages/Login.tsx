@@ -1,37 +1,132 @@
-import { Card, Input, Button, Form } from 'antd';
-import { Link } from 'react-router-dom';
+import { useState } from "react";
+import {
+  ArrowRightOutlined,
+  LockOutlined,
+  MailOutlined,
+} from "@ant-design/icons";
+import { Form, Input, Button } from "antd";
+import { Link } from "react-router-dom";
 
-export default function Login() {
+export function Login() {
+  const [loading, setLoading] = useState(false);
+
+  function handleSubmit() {
+    setLoading(true);
+    setTimeout(() => setLoading(false), 1500);
+  }
+
   return (
-    <div className="min-h-screen p-8 flex items-center justify-center">
-      <Card hoverable className="shadow-fluid w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-display-md text-on-surface mb-2">Welcome Back</h1>
-          <p className="text-body-md text-on-surface-variant">
-            Enter your credentials to access your workspace.
-          </p>
-        </div>
-        
-        <Form layout="vertical" className="space-y-4">
-          <Form.Item label={<span className="text-label-md text-on-surface-variant">Email</span>} name="email">
-            <Input placeholder="name@example.com" size="large" className="text-body-md" />
-          </Form.Item>
-          
-          <Form.Item label={<span className="text-label-md text-on-surface-variant">Password</span>} name="password">
-            <Input.Password placeholder="••••••••" size="large" className="text-body-md" />
-          </Form.Item>
+    <div className="min-h-screen w-full flex items-center justify-center p-4">
+      <main className="w-full max-w-[1000px] grid grid-cols-1 md:grid-cols-2 bg-surface-container-lowest rounded-2xl overflow-hidden min-h-[560px]">
+        {/* Branding panel */}
+        <div className="hidden md:flex flex-col p-8 bg-surface-container-low justify-between">
+          <div>
+            <div className="flex items-center gap-2 mb-16">
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                <span className="text-on-primary font-bold text-label-lg">
+                  T
+                </span>
+              </div>
+              <span className="text-title-md text-primary tracking-tight">
+                TaskFlow
+              </span>
+            </div>
 
-          <Button type="primary" size="large" className="w-full mt-4" htmlType="submit">
-            Sign In
-          </Button>
-          
-          <div className="text-center mt-6">
-            <p className="text-body-md text-on-surface-variant">
-              Don't have an account? <Link to="/register" className="text-primary font-medium hover:underline">Register</Link>
+            <h1 className="text-display-md text-on-surface mb-4 leading-tight">
+              Ship work
+              <br />
+              <span className="text-primary-container">faster.</span>
+            </h1>
+            <p className="text-body-lg text-on-surface-variant max-w-xs">
+              Organize projects, track tasks, and collaborate with your team in
+              one clean workspace.
             </p>
           </div>
-        </Form>
-      </Card>
+
+          <div className="grid grid-cols-2 gap-4 mt-8">
+            <div className="bg-surface-container-lowest p-4 rounded-2xl">
+              <p className="text-label-lg text-on-surface mb-1">Projects</p>
+              <p className="text-body-sm text-on-surface-variant">
+                4 Active
+              </p>
+            </div>
+            <div className="bg-surface-container-lowest p-4 rounded-2xl">
+              <p className="text-label-lg text-on-surface mb-1">Tasks</p>
+              <p className="text-body-sm text-on-surface-variant">
+                12 Due Today
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Login form */}
+        <div className="flex flex-col justify-center p-8 md:p-16 bg-surface-container-lowest">
+          <div className="w-full max-w-sm mx-auto">
+            <header className="mb-8">
+              <h2 className="text-headline-sm text-on-surface mb-2">
+                Login
+              </h2>
+              <p className="text-body-md text-on-surface-variant">
+                Welcome back. Enter credentials to continue.
+              </p>
+            </header>
+
+            <Form layout="vertical" onFinish={handleSubmit}>
+              <Form.Item
+                label="Email"
+                name="email"
+                rules={[
+                  { required: true, message: "Email required" },
+                  { type: "email", message: "Invalid email" },
+                ]}
+              >
+                <Input
+                  prefix={<MailOutlined className="text-outline! mr-2" />}
+                  placeholder="name@company.com"
+                />
+              </Form.Item>
+
+              <Form.Item
+                label="Password"
+                name="password"
+                rules={[
+                  { required: true, message: "Password required" },
+                  { min: 6, message: "Min 6 characters" },
+                ]}
+              >
+                <Input.Password
+                  prefix={<LockOutlined className="text-outline! mr-2" />}
+                  placeholder="••••••••"
+                />
+              </Form.Item>
+
+              <Button
+                type="primary"
+                htmlType="submit"
+                size="large"
+                loading={loading}
+                className="w-full mt-2"
+                icon={<ArrowRightOutlined />}
+                iconPosition="end"
+              >
+                Sign In
+              </Button>
+            </Form>
+
+            <footer className="mt-8 text-center">
+              <p className="text-body-md text-on-surface-variant">
+                No account?{" "}
+                <Link
+                  className="text-primary font-medium hover:underline"
+                  to="/register"
+                >
+                  Create Account
+                </Link>
+              </p>
+            </footer>
+          </div>
+        </div>
+      </main>
     </div>
   );
 }
